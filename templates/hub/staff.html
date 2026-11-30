@@ -1,0 +1,73 @@
+{% extends 'hub/base.html' %}
+{% block title %}Operations workspace · Campus Hub{% endblock %}
+{% block content %}
+<section class="workspace-heading" aria-labelledby="workspace-title">
+  <div>
+    <div class="eyebrow">ROLE-RESTRICTED WORKSPACE</div>
+    <h1 id="workspace-title">Campus operations</h1>
+    <p class="muted">{{ user.get_role_display }} workspace. Tools and records are limited by your server-side role permissions.</p>
+  </div>
+  <span class="role-badge">{{ user.get_role_display }}</span>
+</section>
+
+<section aria-labelledby="summary-title">
+  <div class="section-heading"><div><div class="eyebrow">AT A GLANCE</div><h2 id="summary-title">Operational summary</h2></div></div>
+  <div class="grid three workspace-summary">
+    {% for label, value in counts.items %}<article class="card summary-card"><small>{{ label }}</small><strong>{{ value }}</strong></article>{% empty %}<article class="card"><p class="muted">No operational data is available for this role yet.</p></article>{% endfor %}
+  </div>
+</section>
+
+{% if operations_trend %}
+<section class="panel" aria-labelledby="ops-trend-title">
+  <div class="section-heading"><div><div class="eyebrow">LAST 7 DAYS</div><h2 id="ops-trend-title">Operational activity</h2></div><a href="{% url 'audit-log' %}">Open audit log →</a></div>
+  <p class="muted">Aggregated audit and report counts only; message contents and personal details are not included.</p>
+  <div class="activity-trend">
+    {% for day in operations_trend %}<div class="activity-row"><time>{{ day.day|date:'D M j' }}</time><div class="activity-track" role="img" aria-label="{{ day.audit_count }} audit action{{ day.audit_count|pluralize }} and {{ day.report_count }} report{{ day.report_count|pluralize }}"><span style="width:{{ day.percent }}%"></span></div><span class="muted">{{ day.audit_count }} audit action{{ day.audit_count|pluralize }} · {{ day.report_count }} report{{ day.report_count|pluralize }}</span></div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if user.role == 'ADMIN' or user.role == 'VICE_ADMIN' %}
+<section class="workspace-section" aria-labelledby="content-admin-title">
+  <div class="section-heading"><div><div class="eyebrow">CONTENT AND ORGANIZATION</div><h2 id="content-admin-title">Manage campus structure</h2></div></div>
+  <div class="workspace-actions">
+    <a class="action-card" href="{% url 'department-create' %}"><strong>Create department</strong><span>Add a fictional department record.</span></a>
+    <a class="action-card" href="{% url 'department-manage' %}"><strong>Departments and staff</strong><span>Review lifecycle, visibility, and assignments.</span></a>
+    <a class="action-card" href="{% url 'official-channel-manage' %}"><strong>Official channels</strong><span>Configure department-owned publishing spaces.</span></a>
+    <a class="action-card" href="{% url 'community-manage' %}"><strong>Communities</strong><span>Manage scoped community spaces and sections.</span></a>
+    {% if user.role == 'ADMIN' %}<a class="action-card" href="{% url 'group-manage' %}"><strong>Campus groups</strong><span>Manage synthetic groups and membership.</span></a>{% endif %}
+  </div>
+</section>
+
+<section class="workspace-section" aria-labelledby="review-title">
+  <div class="section-heading"><div><div class="eyebrow">REVIEW AND OVERSIGHT</div><h2 id="review-title">Review queues</h2></div></div>
+  <div class="workspace-actions">
+    <a class="action-card" href="{% url 'eligibility-queue' %}"><strong>Eligibility queue</strong><span>Review pending fictional demo accounts.</span></a>
+    <a class="action-card" href="{% url 'report-queue' %}"><strong>Report queue</strong><span>Review reports without exposing reporter identity.</span></a>
+    <a class="action-card" href="{% url 'video-avatar-queue' %}"><strong>Video-avatar review</strong><span>Approve or reject submitted demo URLs.</span></a>
+    <a class="action-card" href="{% url 'credit-console' %}"><strong>Credits and appeals</strong><span>Review policies, ledger entries, and appeals.</span></a>
+    <a class="action-card" href="{% url 'audit-log' %}"><strong>Audit log</strong><span>Read-only, filtered operational history.</span></a>
+  </div>
+</section>
+
+<section class="workspace-section" aria-labelledby="infrastructure-title">
+  <div class="section-heading"><div><div class="eyebrow">CAMPUS OPERATIONS</div><h2 id="infrastructure-title">Map and access</h2></div></div>
+  <div class="workspace-actions">
+    <a class="action-card" href="{% url 'map-editor' %}"><strong>Edit map</strong><span>Manage approved building metadata.</span></a>
+    <a class="action-card" href="{% url 'building-manage' %}"><strong>Buildings and floors</strong><span>Maintain floor-plan metadata and notes.</span></a>
+    {% if user.role == 'ADMIN' %}<a class="action-card" href="{% url 'account-manage' %}"><strong>Manage accounts</strong><span>Admin-only account status and recovery controls.</span></a>{% endif %}
+  </div>
+</section>
+{% elif user.role == 'DEPARTMENT_STAFF' %}
+<section class="workspace-section" aria-labelledby="staff-tools-title"><div class="section-heading"><div><div class="eyebrow">ASSIGNED SCOPE</div><h2 id="staff-tools-title">Department tools</h2></div></div><div class="workspace-actions"><a class="action-card" href="{% url 'community-manage' %}"><strong>Assigned communities</strong><span>Manage only communities allowed by your assignments.</span></a><a class="action-card" href="{% url 'calendar' %}"><strong>Events calendar</strong><span>Review events visible to your role.</span></a></div></section>
+{% elif user.role == 'GUARD' %}
+<section class="workspace-section" aria-labelledby="guard-tools-title"><div class="section-heading"><div><div class="eyebrow">VISITOR OPERATIONS</div><h2 id="guard-tools-title">Guard tools</h2></div></div><div class="workspace-actions"><a class="action-card" href="{% url 'visitor-desk' %}"><strong>Open visitor desk</strong><span>Review synthetic passes and visitor activity.</span></a><a class="action-card" href="{% url 'visitor-navigation-history' %}"><strong>Navigation requests</strong><span>Review available direction-request history.</span></a></div></section>
+{% endif %}
+
+{% if form %}<section class="panel" aria-labelledby="account-form-title"><h2 id="account-form-title">Edit account</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save account</button></form></section>{% endif %}
+{% if accounts %}<section aria-labelledby="accounts-title"><div class="section-heading"><div><div class="eyebrow">ADMIN ONLY</div><h2 id="accounts-title">Demo accounts</h2></div></div><div class="grid two">{% for account in accounts %}<article class="card"><strong>{{ account.display_name|default:account.username }}</strong><p class="muted">{{ account.username }} · {{ account.get_role_display }} · {{ account.credit_balance }} credits · {{ account.get_eligibility_status_display }}</p><a href="{% url 'account-manage-detail' account.pk %}">Edit account →</a></article>{% endfor %}</div></section>{% endif %}
+{% if password_form and accounts|length == 1 %}<section class="panel" aria-labelledby="recovery-title"><h2 id="recovery-title">Complete account recovery</h2><p>Set a replacement password. It will not be logged or shown; only the reset action is audited.</p><form method="post">{% csrf_token %}{{ password_form.as_p }}<button type="submit" name="reset_password" value="1">Set new password</button></form></section>{% endif %}
+
+{% if tickets %}<section aria-labelledby="tickets-title"><div class="section-heading"><div><div class="eyebrow">SUPPORT</div><h2 id="tickets-title">Recent tickets</h2></div><a href="{% url 'tickets' %}">Open support center →</a></div>{% for ticket in tickets %}<article class="card"><h3>{{ ticket.subject }}</h3><p class="muted">{{ ticket.get_status_display }} · {{ ticket.owner.username }}{% if ticket.department %} · {{ ticket.department.name }}{% endif %}</p><a href="{% url 'review-ticket' ticket.pk %}">Review</a> · <a href="{% url 'ticket-detail' ticket.pk %}">Reply thread</a></article>{% endfor %}</section>{% elif user.role == 'ADMIN' or user.role == 'VICE_ADMIN' %}<section class="card empty-state"><h2>No open support queue</h2><p class="muted">There are no recent operational tickets to review.</p></section>{% endif %}
+{% if reports %}<section aria-labelledby="reports-title"><div class="section-heading"><div><div class="eyebrow">MODERATION</div><h2 id="reports-title">Recent reports</h2></div><a href="{% url 'report-queue' %}">Open report queue →</a></div>{% for report in reports %}<article class="card"><h3>{{ report.target_type }} · {{ report.get_status_display }}</h3><p class="muted">{{ report.reason|truncatechars:220 }}</p><a href="{% url 'report-review' report.pk %}">Review without reporter identity →</a></article>{% endfor %}</section>{% elif user.role == 'ADMIN' or user.role == 'VICE_ADMIN' %}<section class="card empty-state"><h2>No reports in the queue</h2><p class="muted">Reported content will appear here after a fictional demo report is submitted.</p></section>{% endif %}
+{% endblock %}

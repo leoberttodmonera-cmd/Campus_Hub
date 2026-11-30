@@ -1,0 +1,1 @@
+{% extends 'hub/base.html' %}{% block content %}<h1>Reporter identity revealed</h1><article class="card"><p>{{ report.reporter.display_name|default:report.reporter.username }} ({{ report.reporter.username }})</p><p><strong>Recorded audit reason:</strong> {{ reason }}</p></article><p><a href="{% url 'report-review' report.pk %}">Return to report</a></p>{% endblock %}

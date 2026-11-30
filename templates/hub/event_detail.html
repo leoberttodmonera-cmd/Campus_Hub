@@ -1,0 +1,22 @@
+{% extends 'hub/base.html' %}
+{% block content %}
+<article class="card">
+  <small>{{ event.starts_at|date:'M j, Y · g:i A' }}</small>
+  <h1>{{ event.title }}</h1>
+  <p>{{ event.description|linebreaksbr }}</p>
+  <p><strong>Location:</strong> {{ event.location|default:'Not specified' }}</p>
+  <p><strong>Audience:</strong> {{ event.get_audience_display }}</p>
+  {% if event.required %}
+    <p class="notice"><strong>Attendance required</strong> for the intended audience. Please record your response below.</p>
+  {% else %}
+    <p class="muted">Attendance is optional; an RSVP helps organizers plan.</p>
+  {% endif %}
+  <p>{{ going_count }} going · {{ maybe_count }} maybe</p>
+  {% if can_edit_event %}<a class="pill" href="{% url 'event-edit' event.pk %}">Edit event</a>{% endif %}
+</article>
+<section class="panel">
+  <h2>Your response</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save RSVP</button></form>
+</section>
+<p><a href="{% url 'calendar' %}">Back to calendar</a></p>
+{% endblock %}

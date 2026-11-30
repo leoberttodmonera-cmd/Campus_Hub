@@ -1,0 +1,25 @@
+{% extends 'hub/base.html' %}
+{% block title %}Communities · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">STAFF ADMINISTRATION / COMMUNITIES</div>
+<h1>{% if editing %}Edit {{ editing.name }}{% else %}Communities{% endif %}</h1>
+<p class="muted">Department staff can manage only communities owned by departments where they have the community-management permission. Staff may edit settings and sections; this screen does not delete communities or history.</p>
+<section class="panel narrow">
+  <h2>{% if editing %}Community details{% else %}Create a community{% endif %}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save community</button></form>
+  {% if editing %}<p><a href="{% url 'community-channels-manage' editing.pk %}">Manage sections</a></p>{% endif %}
+</section>
+<h2>Communities you can manage</h2>
+<div class="grid two">
+{% for item in communities %}
+  <article class="card">
+    <small>{% if item.department %}Department: {{ item.department.name }}{% elif item.group %}Group: {{ item.group.name }}{% endif %} · {% if item.is_public %}Public{% else %}Members only{% endif %}</small>
+    <h3>{{ item.name }}</h3>
+    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+    <a href="{% url 'community-manage-detail' item.pk %}">Edit community</a> · <a href="{% url 'community-channels-manage' item.pk %}">Manage sections</a>
+  </article>
+{% empty %}
+  <p class="muted">No communities are available to manage.</p>
+{% endfor %}
+</div>
+{% endblock %}

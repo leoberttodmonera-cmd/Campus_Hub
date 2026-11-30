@@ -1,0 +1,20 @@
+{% extends 'hub/base.html' %}
+{% block content %}
+<section class="panel narrow">
+  <div class="eyebrow">CAMPUS HUB</div>
+  <h1>{{ title|default:"Sign in" }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% if form %}
+      {{ form.as_p }}
+    {% elif title == "Sign in" %}
+      <p><label for="id_username">Username</label><input id="id_username" name="username" autocomplete="username" required></p>
+      <p><label for="id_password">Password</label><input id="id_password" type="password" name="password" autocomplete="current-password" required></p>
+    {% else %}
+      <p><label for="id_username">Demo username</label><input id="id_username" name="username" required></p>
+    {% endif %}
+    <button class="pill" type="submit">Continue</button>
+  </form>
+  {% if title == "Sign in" %}<p><a href="{% url 'recovery' %}">Request staff-reviewed recovery</a></p>{% endif %}
+</section>
+{% endblock %}

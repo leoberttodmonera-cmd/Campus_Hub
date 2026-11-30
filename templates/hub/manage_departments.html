@@ -1,0 +1,27 @@
+{% extends 'hub/base.html' %}
+{% block title %}Department administration · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">ADMINISTRATION / DEPARTMENTS</div>
+<h1>Department administration</h1>
+<p class="muted">Manage the lifecycle and public visibility of fictional demo departments. Do not add unverified campus facts.</p>
+<p><a class="pill" href="{% url 'department-create' %}">Create department</a></p>
+{% if editing %}
+  <section class="panel narrow">
+    <h2>Edit {{ editing.name }}</h2>
+    <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save department</button></form>
+  </section>
+{% endif %}
+<h2>All departments</h2>
+<div class="grid two">
+{% for department in departments %}
+  <article class="card">
+    <small>{{ department.get_status_display }} · {% if department.public %}Public{% else %}Staff only{% endif %} · {% if department.active %}Active{% else %}Inactive{% endif %}</small>
+    <h3>{{ department.name }}</h3>
+    <p class="muted">{{ department.category }}{% if department.description %} · {{ department.description|truncatechars:160 }}{% endif %}</p>
+    <p><a href="{% url 'department-manage-detail' department.pk %}">Edit lifecycle and details</a> · <a href="{% url 'department-staff-manage' department.pk %}">Manage assigned staff</a></p>
+  </article>
+{% empty %}
+  <p class="muted">No demo departments have been created yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'hub/base.html' %}
+{% block title %}Department staff · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">ADMINISTRATION / STAFF ACCESS</div>
+<h1>{{ department.name }} staff</h1>
+<p class="muted">Only active demo accounts with the Department staff role can be assigned here.</p>
+<p><a href="{% url 'department-manage' %}">Back to department administration</a></p>
+<section class="panel narrow">
+  <h2>Assign or update staff</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save assignment</button></form>
+</section>
+<h2>Current assignments</h2>
+<div class="grid two">
+{% for assignment in assignments %}
+  <article class="card">
+    <h3>{{ assignment.user.display_name|default:assignment.user.username }}</h3>
+    <p class="muted">{{ assignment.user.username }} · {% if assignment.can_publish %}Can publish{% else %}Cannot publish{% endif %} · {% if assignment.can_manage_community %}Can manage communities{% else %}Cannot manage communities{% endif %}</p>
+    <form method="post">{% csrf_token %}<button type="submit" name="remove_assignment" value="{{ assignment.pk }}">Remove assignment</button></form>
+  </article>
+{% empty %}
+  <p class="muted">No staff are assigned to this department.</p>
+{% endfor %}
+</div>
+{% endblock %}

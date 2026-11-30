@@ -1,0 +1,24 @@
+{% extends 'hub/base.html' %}
+{% block title %}Community sections · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">STAFF ADMINISTRATION / COMMUNITY SECTIONS</div>
+<h1>{{ community.name }} sections</h1>
+<p class="muted">Sections organize a community into discussion, announcements, resources, or questions and answers. Existing sections are edited rather than deleted to protect associated conversation history.</p>
+<p><a href="{% url 'community-manage-detail' community.pk %}">Back to community settings</a></p>
+<section class="panel narrow">
+  <h2>{% if editing %}Edit section{% else %}Add a section{% endif %}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save section</button></form>
+</section>
+<h2>Sections</h2>
+<div class="grid two">
+{% for channel in channels %}
+  <article class="card">
+    <small>{{ channel.channel_type }} · Order {{ channel.sort_order }}</small>
+    <h3>{{ channel.name }}</h3>
+    <a href="{% url 'community-channels-manage-detail' community.pk channel.pk %}">Edit section</a>
+  </article>
+{% empty %}
+  <p class="muted">No sections have been created for this community.</p>
+{% endfor %}
+</div>
+{% endblock %}

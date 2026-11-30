@@ -1,0 +1,31 @@
+{% extends 'hub/base.html' %}
+{% block title %}Campus groups · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">ADMINISTRATION / GROUPS</div>
+<h1>{% if group %}Manage {{ group.name }}{% else %}Campus groups{% endif %}</h1>
+<p class="muted">Groups are synthetic audience lists for targeted campus announcements and events. Only active demo users can be selected.</p>
+<section class="panel narrow">
+  <h2>{% if group %}Group details{% else %}Create a group{% endif %}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit" name="save_group" value="1">Save group</button></form>
+</section>
+{% if group and member_form %}
+<section class="panel narrow">
+  <h2>Group members</h2>
+  <p class="muted">Use Ctrl or Shift while clicking to select multiple accounts.</p>
+  <form method="post">{% csrf_token %}{{ member_form.as_p }}<button type="submit" name="save_members" value="1">Save membership</button></form>
+</section>
+{% endif %}
+<h2>All groups</h2>
+<div class="grid two">
+{% for item in groups %}
+  <article class="card">
+    <small>{{ item.get_group_type_display|default:item.group_type }} · {{ item.members.count }} members</small>
+    <h3>{{ item.name }}</h3>
+    {% if item.description %}<p>{{ item.description|linebreaksbr }}</p>{% endif %}
+    <a href="{% url 'group-manage-detail' item.pk %}">Edit group and members</a>
+  </article>
+{% empty %}
+  <p class="muted">No campus groups have been created yet.</p>
+{% endfor %}
+</div>
+{% endblock %}

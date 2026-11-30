@@ -1,0 +1,4 @@
+{% extends 'hub/base.html' %}{% block content %}<h1>Campus calendar</h1>
+<form method="get" class="panel inline"><label for="month">Browse month</label><input id="month" type="month" name="month" value="{{ selected_month }}"><button type="submit">Show</button><a href="{% url 'calendar' %}">All upcoming</a></form>
+{% if user.role == 'ADMIN' or user.role == 'VICE_ADMIN' or user.role == 'DEPARTMENT_STAFF' %}<a class="pill" href="{% url 'event-create' %}">Create event</a>{% endif %}
+{% for e in events %}<article class="card"><small>{{ e.starts_at|date:'M j, Y · g:i A' }}{% if e.required %} · Attendance required{% endif %}</small><h2><a href="{% url 'event-detail' e.pk %}">{{ e.title }}</a></h2><p>{{ e.description|truncatechars:260 }}</p><p>{{ e.location }}</p></article>{% empty %}<p class="muted">No events in this month.</p>{% endfor %}{% endblock %}

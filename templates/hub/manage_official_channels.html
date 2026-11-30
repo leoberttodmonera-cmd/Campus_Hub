@@ -1,0 +1,25 @@
+{% extends 'hub/base.html' %}
+{% block title %}Official channels · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">STAFF ADMINISTRATION / OFFICIAL CHANNELS</div>
+<h1>{% if editing %}Edit {{ editing.name }}{% else %}Official announcement channels{% endif %}</h1>
+<p class="muted">Configure department-owned announcement channels and audience labels. Inactive channels are retained so old announcements keep their references.</p>
+<section class="panel narrow">
+  <h2>{% if editing %}Channel settings{% else %}Create a channel{% endif %}</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save channel</button></form>
+</section>
+<h2>Configured channels</h2>
+<div class="grid two">
+{% for channel in channels %}
+  <article class="card">
+    <small>{{ channel.department.name }} · {% if channel.is_active %}Active{% else %}Inactive{% endif %}</small>
+    <h3>{{ channel.name }}</h3>
+    {% if channel.description %}<p>{{ channel.description|linebreaksbr }}</p>{% endif %}
+    <p class="muted">{% if channel.audience_role %}Role: {{ channel.audience_role }}{% endif %}{% if channel.audience_program %} · Program: {{ channel.audience_program }}{% endif %}</p>
+    <a href="{% url 'official-channel-manage-detail' channel.pk %}">Edit channel</a>
+  </article>
+{% empty %}
+  <p class="muted">No official channels have been created.</p>
+{% endfor %}
+</div>
+{% endblock %}

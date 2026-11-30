@@ -1,0 +1,41 @@
+{% extends 'hub/base.html' %}
+{% block title %}{{ post.title }} · Campus Hub{% endblock %}
+{% block content %}
+{% if user.is_authenticated %}<p><a href="{% url 'feed' %}">Back to feed</a></p>{% else %}<p><a href="{% url 'home' %}">Campus Hub home</a></p>{% endif %}
+<article class="card">
+  <div class="eyebrow">{{ post.department.name }}</div>
+  <small>{{ post.created_at|date:'M j, Y · g:i A' }} · {{ post.author.display_name|default:post.author.username }}</small>
+  <h1>{{ post.title }}</h1>
+  <p>{{ post.body|linebreaksbr }}</p>
+  <p class="muted">Audience: {{ post.get_audience_display }}</p>
+  {% if can_manage %}<p><a class="pill" href="{% url 'announcement-edit' post.pk %}">Edit announcement</a></p>{% endif %}
+</article>
+{% if user.is_authenticated %}
+  <section class="panel">
+    <h2>Forward to a private chat</h2>
+    {% if share_conversations %}
+      <form method="post">
+        {% csrf_token %}
+        <label for="forward-conversation">Accepted conversation</label>
+        <select id="forward-conversation" name="conversation" required>
+          {% for conversation in share_conversations %}
+            <option value="{{ conversation.pk }}">{{ conversation.title|default:'Private conversation' }} · #{{ conversation.pk }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit">Forward announcement link</button>
+      </form>
+      <p class="muted">Only conversations where every active participant can view this announcement are offered.</p>
+    {% else %}
+      <p class="muted">No accepted private conversations are eligible to receive this announcement.</p>
+    {% endif %}
+  </section>
+{% endif %}
+<section aria-label="Announcement comments">
+  <h2>Comments</h2>
+  {% for comment in comments %}
+    <article class="card"><strong>{{ comment.author.display_name|default:comment.author.username }}</strong><p>{{ comment.body|linebreaksbr }}</p></article>
+  {% empty %}
+    <p class="muted">No visible comments on this announcement.</p>
+  {% endfor %}
+</section>
+{% endblock %}

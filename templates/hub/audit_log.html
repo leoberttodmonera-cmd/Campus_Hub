@@ -1,0 +1,49 @@
+{% extends 'hub/base.html' %}
+{% block title %}Audit log · Campus Hub{% endblock %}
+{% block content %}
+<div class="eyebrow">ADMIN / VICE-ADMIN · READ ONLY</div>
+<h1>Audit log</h1>
+<p class="muted">Review staff actions recorded by the demo. This view omits target identities, free-text reasons, and private structured details; open the related authorized workflow when additional context is necessary.</p>
+
+<form method="get" class="panel grid three" aria-label="Filter audit log">
+  <label>Action
+    <select name="action">
+      <option value="">All actions</option>
+      {% for action in actions %}<option value="{{ action }}"{% if action == selected_action %} selected{% endif %}>{{ action|title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Record type
+    <select name="entity_type">
+      <option value="">All record types</option>
+      {% for entity_type in entity_types %}<option value="{{ entity_type }}"{% if entity_type == selected_entity_type %} selected{% endif %}>{{ entity_type|title }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Recorded by
+    <select name="actor">
+      <option value="">All staff actors</option>
+      {% for actor in actors %}<option value="{{ actor.username }}"{% if actor.username == selected_actor %} selected{% endif %}>{{ actor.display_name|default:actor.username }} · {{ actor.username }}</option>{% endfor %}
+    </select>
+  </label>
+  <div><button type="submit">Filter</button> <a class="pill" href="{% url 'audit-log' %}">Clear</a></div>
+</form>
+
+<p class="muted">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }} · Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages|default:1 }}</p>
+<div class="grid">
+  {% for entry in page_obj %}
+    <article class="card">
+      <small>{{ entry.created_at|date:'M j, Y · g:i A' }}</small>
+      <h2>{{ entry.action_label }}</h2>
+      <p class="muted">Recorded by {{ entry.actor_name }} · {{ entry.entity_label }}{% if entry.entity_id %} #{{ entry.entity_id }}{% endif %}</p>
+    </article>
+  {% empty %}
+    <p class="muted">No audit records match these filters.</p>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Audit log pages">
+  {% if page_obj.has_previous %}<a class="pill" href="?page={{ page_obj.previous_page_number }}{% if selected_action %}&amp;action={{ selected_action|urlencode }}{% endif %}{% if selected_entity_type %}&amp;entity_type={{ selected_entity_type|urlencode }}{% endif %}{% if selected_actor %}&amp;actor={{ selected_actor|urlencode }}{% endif %}">Previous</a>{% endif %}
+  {% if page_obj.has_next %}<a class="pill" href="?page={{ page_obj.next_page_number }}{% if selected_action %}&amp;action={{ selected_action|urlencode }}{% endif %}{% if selected_entity_type %}&amp;entity_type={{ selected_entity_type|urlencode }}{% endif %}{% if selected_actor %}&amp;actor={{ selected_actor|urlencode }}{% endif %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

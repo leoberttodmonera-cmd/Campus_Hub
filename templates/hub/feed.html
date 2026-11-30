@@ -1,0 +1,27 @@
+{% extends 'hub/base.html' %}
+{% block content %}
+<h1>Campus feed</h1>
+<form method="get" class="panel inline">
+  <label for="feed-date">Date</label>
+  <input id="feed-date" type="date" name="date" value="{{ selected_date }}">
+  <button type="submit">Filter</button>
+  <a href="{% url 'feed' %}">Clear</a>
+</form>
+{% for p in posts %}
+  <article class="card">
+    <small>{{ p.department.name }} · {{ p.created_at|date:'M j' }} · {{ p.author.display_name|default:p.author.username }}</small>
+    <h2>{{ p.title }}</h2>
+    <p>{{ p.body|linebreaksbr }}</p>
+    <p><a class="pill" href="{% url 'announcement-detail' p.pk %}">Open shareable announcement</a>
+      <button type="button" data-copy-link="{% url 'announcement-detail' p.pk %}" data-copy-status="copy-status-{{ p.pk }}">Copy link</button>
+      <span id="copy-status-{{ p.pk }}" class="muted" aria-live="polite"></span>
+    </p>
+    <form method="post" action="{% url 'post-action' p.pk 'like' %}" class="inline">{% csrf_token %}<button>Like · {{ p.reactions.count }}</button></form>
+    <form method="post" action="{% url 'post-action' p.pk 'comment' %}" class="inline">{% csrf_token %}<input name="body" maxlength="2000" placeholder="Comment"><button>Send</button></form>
+    <form method="post" action="{% url 'post-action' p.pk 'report' %}" class="inline">{% csrf_token %}<input name="reason" maxlength="2000" placeholder="Reason (optional)"><button>Report</button></form>
+    {% for c in p.visible_comments %}<p>{{ c.author.display_name|default:c.author.username }}: {{ c.body }}</p>{% endfor %}
+  </article>
+{% empty %}
+  <p class="muted">Nothing to show yet.</p>
+{% endfor %}
+{% endblock %}
